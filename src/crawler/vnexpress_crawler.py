@@ -3,7 +3,7 @@ import sys
 import requests
 from bs4 import BeautifulSoup
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlparse
 
@@ -205,19 +205,17 @@ def main(categories=None, days=2, limit_per_category=10):
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="Thu thập tin từ RSS VnExpress.")
-    parser.add_argument(
-        "--categories",
-        nargs="+",
-        choices=list(CATEGORIES),
-        help="Các chủ đề cần crawl; mặc định là tất cả.",
+
+    parser = argparse.ArgumentParser(
+        description="Thu thập tin từ RSS VnExpress."
     )
-    parser.add_argument(
-        "--days", type=int, default=2,
-        help="Lấy bài trong N ngày gần đây.",
-    )
+    parser.add_argument("--categories", nargs="+", choices=list(CATEGORIES))
+    parser.add_argument("--days", type=int, default=2)
     parser.add_argument("--limit-per-category", type=int, default=10)
+
     args = parser.parse_args()
+
     if args.days < 1 or args.limit_per_category < 1:
         parser.error("--days và --limit-per-category phải lớn hơn 0")
+
     main(args.categories, args.days, args.limit_per_category)

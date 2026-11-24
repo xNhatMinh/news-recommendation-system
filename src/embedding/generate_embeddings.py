@@ -49,7 +49,6 @@ def main():
     texts = [generate_embedding_text(article) for article in articles]
     embeddings = model.encode(texts, batch_size=32, show_progress_bar=True)
     save_embeddings(articles, embeddings)
-    print(f"Đã tạo và lưu {len(embeddings)} embedding.")
 
 
 if __name__ == "__main__":

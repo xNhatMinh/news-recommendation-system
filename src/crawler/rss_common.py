@@ -64,7 +64,6 @@ def run_rss_crawler(
                 feed_url(topic, feed_paths[topic]), canonicalize_url, parse_date, headers
             )
         except Exception as exc:
-            print(f"Không lấy được RSS {topic}: {type(exc).__name__}", flush=True)
             continue
         finally:
             time.sleep(feed_delay)
@@ -81,7 +80,7 @@ def run_rss_crawler(
                 if not dry_run:
                     with engine.connect() as connection:
                         if article_exists(connection, url):
-                            seen_urls.add(url)
+                            seen_urls.add(url)  
                             continue
 
                 article = get_article(url, topic)

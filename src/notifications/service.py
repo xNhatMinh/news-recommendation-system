@@ -21,7 +21,7 @@ def clean_notification_body(description, topic):
 
 
 def get_notification_preferences():
-    # Lưu cả thông báo cho người dùng chưa đăng ký thiết bị FCM.
+    # Lấy danh sách sở thích của người dùng
     with engine.connect() as connection:
         return connection.execute(text("""
             SELECT p.user_id, p.topic FROM user_preferences p
@@ -42,8 +42,17 @@ def find_matching_articles(topic, new_articles, min_score=MIN_RELEVANCE_SCORE):
             if (article.get("main_category") or article.get("category")) == main_topic
         ]
 
-    article_urls = {article["url"] for article in new_articles}
-    dates = [article["published_at"].date() for article in new_articles]
+    article_urls = set()
+
+    for article in new_articles:
+        article_urls.add(article["url"])
+
+    dates = []
+
+    for article in new_articles:
+        date = article["published_at"].date()
+        dates.append(date)
+
     results = search_hybrid(
         topic,
         min(dates),
@@ -51,7 +60,13 @@ def find_matching_articles(topic, new_articles, min_score=MIN_RELEVANCE_SCORE):
         top_k=len(new_articles),
         article_urls=article_urls,
     )
-    return [article for article in results if article["hybrid_score"] >= min_score]
+    filtered_results = []
+
+    for article in results:
+        if article["hybrid_score"] >= min_score:
+            filtered_results.append(article)
+
+    return filtered_results
 
 
 def notify_new_articles(new_articles):

@@ -15,6 +15,7 @@ from src.db.db import engine
 from src.db.admin_store import get_source, get_sources, set_source_enabled, set_article_hidden, set_user_active
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
+ADMIN_UI_DIR = Path(__file__).resolve().parents[2] / "admin_ui"
 login_attempts = {}
 login_lock = Lock()
 
@@ -49,7 +50,12 @@ class UserUpdate(BaseModel):
 
 @router.get("", include_in_schema=False)
 def admin_page():
-    return FileResponse(Path(__file__).with_name("admin.html"), headers={"Cache-Control": "no-store"})
+    return FileResponse(ADMIN_UI_DIR / "admin.html", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/admin.css", include_in_schema=False)
+def admin_stylesheet():
+    return FileResponse(ADMIN_UI_DIR / "admin.css", media_type="text/css")
 
 
 @router.post("/login")

@@ -439,7 +439,11 @@
                 const row = document.createElement('tr');
 
                 cell(row, user.id);
-                cell(row, user.username);
+                let displayName = user.username;
+                if (user.email) {
+                    displayName = user.email.split('@')[0];
+                }
+                cell(row, displayName);
                 cell(row, user.email || '—');
                 cell(row, dateText(user.created_at));
 
